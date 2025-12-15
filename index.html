@@ -1,0 +1,344 @@
+<!DOCTYPE HTML>
+<html lang="es">
+<head>
+    <title>🎅 Amigo Invisible Navideño 2024 🎄</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .title {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        
+        .participants {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .participant {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            font-size: 1.1em;
+            color: #495057;
+            transition: all 0.3s ease;
+        }
+        
+        .participant.assigned {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .sorteo-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .sorteo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .sorteo-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .result-item {
+            background: #e8f5e8;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-text {
+            font-size: 1.1em;
+            color: #155724;
+        }
+        
+        .whatsapp-btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s ease;
+        }
+        
+        .whatsapp-btn:hover {
+            background: #1da851;
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .status {
+            margin: 15px 0;
+            font-size: 1.1em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .emoji {
+            font-size: 1.5em;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎅 Amigo Invisible Navideño 🎄</h1>
+        <p class="subtitle">¡Sorteo de regalos navideños para la familia!</p>
+        
+        <div class="status" id="status">
+            <span class="emoji">🎁</span>
+            Presiona el botón para realizar el sorteo y enviar a TODOS
+            <span class="emoji">🎁</span>
+        </div>
+        
+        <div class="controls">
+            <button class="sorteo-btn" id="sorteoBtn" onclick="realizarSorteo()">
+                🎲 Realizar Sorteo y Enviar a TODOS
+            </button>
+            <button class="reset-btn" id="resetBtn" onclick="resetearSorteo()" style="display: none;">
+                🔄 Nuevo Sorteo
+            </button>
+        </div>
+        
+        <div class="participants" id="participantsGrid">
+            <!-- Los participantes se mostrarán aquí -->
+        </div>
+        
+        <div class="results" id="results">
+            <h3 style="color: #2c3e50; margin-bottom: 20px;">📋 Resultados del Sorteo</h3>
+            <div id="resultsList">
+                <!-- Los resultados se mostrarán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lista de participantes con números de teléfono
+        const participantes = [
+            'Luciano', 'Emilse', 'Franco', 'Jesica', 'Delfina', 
+            'Lara', 'Eduardo', 'Gladys', 'Celeste', 'Sabrina', 
+            'Florencia', 'Lucas', 'Tamara'
+        ];
+
+        const telefonos = {
+            'Luciano': '+5493516566274',
+            'Emilse': '+5493512672304',
+            'Franco': '+5493512191010',
+            'Jesica': '+5493512506427',
+            'Delfina': '+5493517378923',
+            'Lara': '+5493518107885',
+            'Eduardo': '+5493512549444',
+            'Gladys': '+5493512633583',
+            'Celeste': '+5493518133266',
+            'Sabrina': '+5493513563174',
+            'Florencia': '+5493515209028',
+            'Lucas': '+5493513537649',
+            'Tamara': '+5493516767284'
+        };
+
+        // Ahora enviar a todos los participantes
+        const enviarSoloA = [
+            'Luciano', 'Emilse', 'Franco', 'Jesica', 'Delfina', 
+            'Lara', 'Eduardo', 'Gladys', 'Celeste', 'Sabrina', 
+            'Florencia', 'Lucas', 'Tamara'
+        ];
+
+        let asignaciones = {};
+        let sorteoRealizado = false;
+
+        // Mostrar participantes al cargar la página
+        function mostrarParticipantes() {
+            const grid = document.getElementById('participantsGrid');
+            grid.innerHTML = participantes.map(nombre => 
+                `<div class="participant" id="part-${nombre}">${nombre}</div>`
+            ).join('');
+        }
+
+        // Algoritmo de sorteo y envío automático
+        function realizarSorteo() {
+            if (sorteoRealizado) return;
+            
+            const disponibles = [...participantes];
+            asignaciones = {};
+            
+            // Algoritmo de emparejamiento aleatorio
+            for (let i = 0; i < participantes.length; i++) {
+                const dador = participantes[i];
+                
+                // Filtrar opciones (no puede regalarse a sí mismo)
+                let opciones = disponibles.filter(receptor => receptor !== dador);
+                
+                // Si solo queda él mismo, reiniciar el sorteo
+                if (opciones.length === 0) {
+                    return realizarSorteo(); // Reintentar
+                }
+                
+                // Elegir receptor aleatorio
+                const indiceReceptor = Math.floor(Math.random() * opciones.length);
+                const receptor = opciones[indiceReceptor];
+                
+                asignaciones[dador] = receptor;
+                
+                // Remover el receptor de disponibles
+                const indiceDisponibles = disponibles.indexOf(receptor);
+                disponibles.splice(indiceDisponibles, 1);
+            }
+            
+            // Enviar mensajes automáticamente solo a personas autorizadas
+            enviarMensajesAutomaticos();
+            sorteoRealizado = true;
+            
+            document.getElementById('sorteoBtn').disabled = true;
+            document.getElementById('resetBtn').style.display = 'inline-block';
+            
+            // Marcar participantes como asignados
+            participantes.forEach(nombre => {
+                document.getElementById(`part-${nombre}`).classList.add('assigned');
+            });
+        }
+
+        function enviarMensajesAutomaticos() {
+            let mensajesEnviados = 0;
+            let totalMensajes = enviarSoloA.length;
+            
+            enviarSoloA.forEach(dador => {
+                if (asignaciones[dador]) {
+                    const receptor = asignaciones[dador];
+                    enviarWhatsAppAutomatico(dador, receptor);
+                    mensajesEnviados++;
+                }
+            });
+            
+            // Actualizar estado
+            document.getElementById('status').innerHTML = 
+                `<span class="emoji">✅</span>¡Sorteo completado! Mensajes enviados a los ${mensajesEnviados} participantes<span class="emoji">✅</span>`;
+        }
+
+        function enviarWhatsAppAutomatico(dador, receptor) {
+            const numero = telefonos[dador];
+            const mensaje = `🎅 ¡AMIGO INVISIBLE NAVIDEÑO 2024! 🎄%0A%0A` +
+                          `Hola ${dador}! 🎁%0A%0A` +
+                          `Te toca regalarle a: *${receptor}* 🎯%0A%0A` +
+                          `📅 *Fecha del intercambio:* 24/12/2025%0A` +
+                          `💰 *Monto mínimo:* $20.000%0A%0A` +
+                          `¡Que tengas una feliz Navidad! 🌟🎄✨`;
+            
+            const url = `https://wa.me/${numero}?text=${mensaje}`;
+            
+            // Abrir automáticamente con un pequeño delay entre mensajes
+            setTimeout(() => {
+                window.open(url, '_blank');
+            }, 500);
+        }
+
+        function mostrarResultados() {
+            // NO mostrar resultados para mantener el misterio
+            // Solo confirmación de envío
+            console.log('Sorteo realizado pero resultados ocultos para mantener el misterio');
+        }
+
+        function enviarWhatsApp(dador, receptor) {
+            // Esta función ya no se usa en modo automático
+            console.log('Función manual deshabilitada en modo automático');
+        }
+
+        function resetearSorteo() {
+            asignaciones = {};
+            sorteoRealizado = false;
+            
+            document.getElementById('sorteoBtn').disabled = false;
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('status').innerHTML = 
+                '<span class="emoji">🎁</span>Presiona el botón para realizar el sorteo y enviar a TODOS<span class="emoji">🎁</span>';
+            
+            // Quitar marca de asignados
+            participantes.forEach(nombre => {
+                document.getElementById(`part-${nombre}`).classList.remove('assigned');
+            });
+            
+            mostrarParticipantes();
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            mostrarParticipantes();
+        });
+    </script>
+</body>
+</html>
